@@ -1,45 +1,23 @@
-name: CI/CD Pipeline
+name: CI Debug
 
-on:
-  push:
-    branches: [ "main" ]
+on: [push]
 
 jobs:
-  build-and-deploy:
+  debug:
     runs-on: ubuntu-latest
-
     steps:
-      # Step 1: Checkout repo
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      # Step 2: Set up Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '18'
-
-      # Step 3: Install dependencies
-      - name: Install dependencies
-        run: npm install
-        working-directory: ./my-node-app
-
-
-      # Step 4: Run tests
-      - name: Run tests
-        run: npm test
-
-      # Step 5: Log in to DockerHub
-      - name: Log in to DockerHub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      # Step 6: Build Docker image
-      - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/my-node-app:latest .
-
-      # Step 7: Push Docker image to DockerHub
-      - name: Push Docker image
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-node-app:latest
+      - name: Show repo tree and find package.json
+        run: |
+          echo "PWD: $(pwd)"
+          echo "Top-level files:"
+          ls -la
+          echo "Search for package.json up to depth 5:"
+          find . -maxdepth 5 -name package.json -print || true
+          echo "If present, show contents (first 200 chars):"
+          for f in $(find . -maxdepth 5 -name package.json -print); do
+            echo "----- $f -----"
+            head -n 20 "$f" || true
+          done
